@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Прайс-лист — аренда спецтехники{% endblock %}
+
+{% block extra_css %}
+.page-hero {
+  background: linear-gradient(135deg, #111827, #1f2937);
+  color: #fff; padding: 70px 0 60px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.page-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 50%, rgba(251,191,36,.15), transparent 60%);
+}
+.page-hero .container { position: relative; }
+.page-hero h1 { font-size: 40px; font-weight: 800; margin-bottom: 12px; letter-spacing: -.5px; }
+.page-hero p { font-size: 17px; opacity: .85; }
+
+.price-wrap { max-width: 900px; margin: 50px auto; padding: 0 20px; }
+
+.price-table {
+  background: var(--bg-card); border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
+}
+.price-row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr;
+  padding: 20px 26px; align-items: center;
+  border-bottom: 1px solid var(--border);
+  transition: background .15s;
+}
+.price-row:last-child { border-bottom: none; }
+.price-row:hover:not(.head) { background: var(--bg-soft); }
+.price-row.head {
+  background: var(--header-bg); color: var(--header-text);
+  font-weight: 700; font-size: 14px;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+.price-row .name { font-weight: 600; color: var(--text); font-size: 16px; }
+.price-row .desc { grid-column: 1; color: var(--text-muted); font-size: 13px;
+                   margin-top: 4px; font-weight: 400; }
+.price-row .price { font-weight: 800; color: var(--yellow); font-size: 18px; }
+.price-row .unit { color: var(--text-muted); font-size: 14px; }
+.price-row.head .price, .price-row.head .unit { color: var(--header-text); font-size: 13px; }
+
+.cta-block {
+  background: var(--bg-card); border-radius: 16px; padding: 40px;
+  text-align: center; margin-top: 40px;
+  border: 2px solid var(--yellow);
+  box-shadow: var(--shadow-md);
+}
+.cta-block h2 { font-size: 26px; margin-bottom: 12px; }
+.cta-block p { color: var(--text-muted); margin-bottom: 24px; }
+.cta-block .btn { font-size: 16px; padding: 14px 32px; }
+
+.note {
+  text-align: center; color: var(--text-muted);
+  font-size: 14px; margin-top: 24px; font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .page-hero h1 { font-size: 28px; }
+  .price-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 20px; }
+  .price-row.head { display: none; }
+  .cta-block { padding: 26px; }
+}
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>💰 Прайс-лист</h1>
+    <p>Актуальные цены на услуги. Минимальный заказ — 2 часа</p>
+  </div>
+</section>
+
+<div class="price-wrap">
+  <div class="price-table">
+    <div class="price-row head">
+      <div>Услуга</div>
+      <div>Цена</div>
+      <div>Единица</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Экскаватор-погрузчик</div>
+        <div class="desc">Копка, погрузка, планировка</div>
+      </div>
+      <div class="price">4 000 ₽</div>
+      <div class="unit">/ час</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Экскаватор гусеничный</div>
+        <div class="desc">Котлованы, траншеи, глубина до 4 м</div>
+      </div>
+      <div class="price">4 000 ₽</div>
+      <div class="unit">/ час</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Фронтальный погрузчик</div>
+        <div class="desc">Погрузка, перемещение грунта и щебня</div>
+      </div>
+      <div class="price">4 000 ₽</div>
+      <div class="unit">/ час</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Грейдер</div>
+        <div class="desc">Планировка дорог и площадок</div>
+      </div>
+      <div class="price">3 500 ₽</div>
+      <div class="unit">/ час</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Смена (8 часов)</div>
+        <div class="desc">Любая техника, полный рабочий день</div>
+      </div>
+      <div class="price">от 32 000 ₽</div>
+      <div class="unit">/ смена</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Выезд за город</div>
+        <div class="desc">Доставка техники на объект</div>
+      </div>
+      <div class="price">от 50 ₽</div>
+      <div class="unit">/ км</div>
+    </div>
+
+    <div class="price-row">
+      <div>
+        <div class="name">Ночная смена (с 22:00 до 6:00)</div>
+        <div class="desc">Наценка к дневному тарифу</div>
+      </div>
+      <div class="price">+20%</div>
+      <div class="unit">от тарифа</div>
+    </div>
+  </div>
+
+  <p class="note">Цены ориентировочные — точная стоимость после уточнения задачи</p>
+
+  <div class="cta-block">
+    <h2>Нужна консультация?</h2>
+    <p>Позвоните или оставьте заявку — подберём технику и посчитаем точную стоимость</p>
+    <a href="/#order" class="btn">Оставить заявку</a>
+  </div>
+</div>
+
+{% endblock %}

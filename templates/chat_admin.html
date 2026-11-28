@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+{% block title %}Чат с {{ r.name }} — заявка #{{ r.id }}{% endblock %}
+
+{% block extra_css %}
+.chat-layout {
+  max-width: 1200px; margin: 30px auto; padding: 0 16px;
+  display: grid; grid-template-columns: 360px 1fr; gap: 20px;
+  height: calc(100vh - 180px); min-height: 600px;
+}
+.side {
+  background: var(--bg-card); border-radius: 14px; padding: 22px;
+  box-shadow: var(--shadow-md); overflow-y: auto;
+  border: 1px solid var(--border);
+}
+.side h3 {
+  font-size: 16px; margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border); color: var(--text);
+}
+.side .row { margin: 12px 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.side .row b {
+  color: var(--text-muted); display: block;
+  font-size: 12px; margin-bottom: 3px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.side .row a { color: #3b82f6; }
+.side .back {
+  display: inline-block; margin-bottom: 16px; color: #3b82f6;
+  font-size: 14px; font-weight: 600;
+}
+.side .back:hover { transform: translateX(-3px); }
+
+.atts-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px; margin-top: 8px;
+}
+.att-thumb {
+  aspect-ratio: 1; border-radius: 8px; overflow: hidden;
+  cursor: zoom-in; position: relative; border: 1px solid var(--border);
+  transition: transform .15s;
+}
+.att-thumb:hover { transform: scale(1.05); }
+.att-thumb img, .att-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-thumb .play {
+  position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center;
+  background: rgba(0,0,0,.35); color: #fff; font-size: 18px;
+}
+
+.chat-col {
+  background: var(--bg-card); border-radius: 14px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: var(--shadow-md); border: 1px solid var(--border);
+}
+.chat-head {
+  padding: 18px 22px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.chat-head h2 { font-size: 18px; color: var(--text); }
+.chat-body {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--bg-soft);
+}
+.msg {
+  max-width: 80%; padding: 10px 14px; border-radius: 14px;
+  font-size: 15px; line-height: 1.4; word-wrap: break-word;
+  white-space: pre-wrap; animation: slideIn .2s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg.admin {
+  align-self: flex-end; background: var(--yellow); color: #111827;
+  border-bottom-right-radius: 4px;
+}
+.msg.client {
+  align-self: flex-start; background: var(--bg-card); color: var(--text);
+  border: 1px solid var(--border); border-bottom-left-radius: 4px;
+}
+.msg .time { font-size: 11px; opacity: .65; margin-top: 4px; text-align: right; }
+
+.msg-atts {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 6px; margin-top: 8px;
+}
+.msg-atts .att-thumb { aspect-ratio: 1; }
+
+.chat-input {
+  padding: 14px; border-top: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+.chat-input textarea {
+  flex: 1; padding: 12px; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--text);
+  border-radius: 10px; font-size: 15px; font-family: inherit;
+  resize: none; min-height: 44px; max-height: 120px;
+  transition: border .15s;
+}
+.chat-input textarea:focus { outline: none; border-color: var(--yellow); }
+.attach-buttons { display: flex; gap: 6px; margin-bottom: 8px; }
+.attach-buttons label {
+  padding: 6px 12px; border-radius: 8px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+  font-size: 13px; cursor: pointer; font-weight: 600;
+  color: var(--text); transition: background .15s; margin: 0;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.attach-buttons label:hover { background: rgba(251,191,36,.15); border-color: var(--yellow); }
+.attach-buttons input { display: none; }
+
+.chat-send {
+  padding: 0 22px; height: 44px; background: var(--yellow); border: none;
+  border-radius: 10px; font-weight: 700; cursor: pointer;
+  color: #111827; transition: background .15s;
+}
+.chat-send:hover { background: var(--yellow-dark); color: #fff; }
+
+.attach-preview { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.attach-preview .preview-item {
+  width: 56px; height: 56px; border-radius: 8px;
+  overflow: hidden; position: relative; border: 1px solid var(--border);
+}
+.attach-preview .preview-item img,
+.attach-preview .preview-item video {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.attach-preview .remove {
+  position: absolute; top: 2px; right: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgba(239,68,68,.95); color: #fff;
+  border: none; font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+
+.lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.92); z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 40px; cursor: zoom-out; backdrop-filter: blur(6px);
+}
+.lightbox.active { display: flex; }
+.lightbox img, .lightbox video {
+  max-width: 100%; max-height: 100%; border-radius: 10px;
+  animation: zoom .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes zoom {
+  from { transform: scale(.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.lightbox .close {
+  position: absolute; top: 20px; right: 30px;
+  color: #fff; font-size: 36px; cursor: pointer; line-height: 1;
+  opacity: .7;
+}
+.lightbox .close:hover { opacity: 1; }
+
+@media (max-width: 800px) {
+  .chat-layout { grid-template-columns: 1fr; height: auto; }
+  .chat-col { height: 70vh; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+  <aside class="side">
+    <a href="/admin" class="back">← Все заявки</a>
+    <h3>Заявка #{{ r.id }}</h3>
+    <div class="row"><b>Клиент</b>{{ r.name }}</div>
+    <div class="row"><b>Телефон</b><a href="tel:{{ r.phone }}">{{ r.phone }}</a></div>
+    <div class="row"><b>Техника</b>{{ r.machine }}</div>
+    <div class="row"><b>Адрес</b>{{ r.address }}</div>
+    <div class="row"><b>Задача</b>{{ r.description }}</div>
+    <div class="row"><b>Создана</b>{{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+    {% if attachments %}
+    <div class="row">
+      <b>Файлы заявки ({{ attachments|length }})</b>
+      <div class="atts-grid">
+        {% for a in attachments %}
+          {% if a.kind == 'image' %}
+            <div class="att-thumb" onclick="openLightbox('/uploads/{{ a.filename }}', 'image')">
+              <img src="/uploads/{{ a.filename }}" alt="">
+            </div>
+          {% else %}
+            <div class="att-thumb" onclick="openLightbox('/uploads/{{ a.filename }}', 'video')">
+              <video src="/uploads/{{ a.filename }}" muted></video>
+              <div class="play">▶</div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="chat-col">
+    <div class="chat-head">
+      <h2>💬 Чат с клиентом</h2>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="empty-chat" style="color:var(--text-muted);text-align:center;margin:auto">
+        Загружаем…
+      </div>
+    </div>
+    <div class="chat-input">
+      <div class="attach-buttons">
+        <label>📷 Фото<input type="file" id="photoInput" accept="image/*" multiple></label>
+        <label>🎥 Видео<input type="file" id="videoInput" accept="video/*" multiple></label>
+      </div>
+      <div class="attach-preview" id="attachPreview"></div>
+      <div class="chat-input-row">
+        <textarea id="msgInput" placeholder="Ответьте клиенту…" rows="1"></textarea>
+        <button class="chat-send" onclick="sendMsg()">Отправить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="close">&times;</span>
+  <div id="lightboxContent"></div>
+</div>
+
+<script>
+const REQ_ID = {{ r.id }};
+const MAX_PHOTOS = 10;
+const MAX_VIDEOS = 2;
+
+let lastId = 0;
+const body = document.getElementById('chatBody');
+const input = document.getElementById('msgInput');
+const photoInput = document.getElementById('photoInput');
+const videoInput = document.getElementById('videoInput');
+const attachPreview = document.getElementById('attachPreview');
+let firstLoad = true;
+
+const pendingPhotos = [];
+const pendingVideos = [];
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function attHtml(a) {
+  if (a.kind === 'image') {
+    return `<div class="att-thumb" onclick="openLightbox('/uploads/${a.filename}', 'image')">
+      <img src="/uploads/${a.filename}">
+    </div>`;
+  } else {
+    return `<div class="att-thumb" onclick="openLightbox('/uploads/${a.filename}', 'video')">
+      <video src="/uploads/${a.filename}" muted></video>
+      <div class="play">▶</div>
+    </div>`;
+  }
+}
+
+function render(m) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + m.sender;
+  let html = '';
+  if (m.text) html += escapeHtml(m.text);
+  if (m.attachments && m.attachments.length) {
+    html += '<div class="msg-atts">' +
+      m.attachments.map(a => attHtml(a)).join('') +
+      '</div>';
+  }
+  html += `<div class="time">${m.time}</div>`;
+  div.innerHTML = html;
+  body.appendChild(div);
+}
+
+async function load() {
+  try {
+    const res = await fetch(`/api/admin/chat/${REQ_ID}?after=${lastId}`);
+    if (!res.ok) return;
+    const msgs = await res.json();
+    if (firstLoad) {
+      body.innerHTML = '';
+      firstLoad = false;
+    }
+    msgs.forEach(m => {
+      if (m.id > lastId) { render(m); lastId = m.id; }
+    });
+    body.scrollTop = body.scrollHeight;
+  } catch (e) { console.error(e); }
+}
+
+function syncInput(inp, files) {
+  const dt = new DataTransfer();
+  files.forEach(f => dt.items.add(f));
+  inp.files = dt.files;
+}
+
+function renderAttachPreview() {
+  attachPreview.innerHTML = '';
+  const all = [
+    ...pendingPhotos.map((f, i) => ({f, kind: 'image', idx: i})),
+    ...pendingVideos.map((f, i) => ({f, kind: 'video', idx: i})),
+  ];
+  all.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    const url = URL.createObjectURL(item.f);
+    div.innerHTML = item.kind === 'image'
+      ? `<img src="${url}">`
+      : `<video src="${url}" muted></video>`;
+    const btn = document.createElement('button');
+    btn.className = 'remove';
+    btn.type = 'button';
+    btn.textContent = '×';
+    btn.onclick = () => {
+      if (item.kind === 'image') pendingPhotos.splice(item.idx, 1);
+      else pendingVideos.splice(item.idx, 1);
+      syncInput(photoInput, pendingPhotos);
+      syncInput(videoInput, pendingVideos);
+      renderAttachPreview();
+    };
+    div.appendChild(btn);
+    attachPreview.appendChild(div);
+  });
+}
+
+photoInput.addEventListener('change', () => {
+  const room = MAX_PHOTOS - pendingPhotos.length;
+  pendingPhotos.push(...Array.from(photoInput.files).slice(0, room));
+  syncInput(photoInput, pendingPhotos);
+  renderAttachPreview();
+});
+videoInput.addEventListener('change', () => {
+  const room = MAX_VIDEOS - pendingVideos.length;
+  pendingVideos.push(...Array.from(videoInput.files).slice(0, room));
+  syncInput(videoInput, pendingVideos);
+  renderAttachPreview();
+});
+
+async function sendMsg() {
+  const text = input.value.trim();
+  if (!text && !pendingPhotos.length && !pendingVideos.length) return;
+
+  const fd = new FormData();
+  fd.append('text', text);
+  pendingPhotos.forEach(f => fd.append('photos', f));
+  pendingVideos.forEach(f => fd.append('videos', f));
+
+  input.value = '';
+  input.style.height = 'auto';
+  pendingPhotos.length = 0;
+  pendingVideos.length = 0;
+  syncInput(photoInput, []);
+  syncInput(videoInput, []);
+  renderAttachPreview();
+
+  const res = await fetch(`/api/admin/chat/${REQ_ID}`, { method: 'POST', body: fd });
+  if (res.ok) load();
+}
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+function openLightbox(src, kind) {
+  const lb = document.getElementById('lightbox');
+  const content = document.getElementById('lightboxContent');
+  content.innerHTML = kind === 'video'
+    ? `<video src="${src}" controls autoplay></video>`
+    : `<img src="${src}">`;
+  lb.classList.add('active');
+}
+function closeLightbox(e) {
+  if (e && e.target.id !== 'lightbox' && !e.target.classList.contains('close')) return;
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightboxContent').innerHTML = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox({target: {id: 'lightbox'}});
+});
+
+load();
+setInterval(load, 3000);
+</script>
+{% endblock %}

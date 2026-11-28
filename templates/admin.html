@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}Заявки — админка{% endblock %}
+
+{% block extra_css %}
+.admin { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+.admin-head {
+  display: flex; justify-content: space-between;
+  align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 26px;
+}
+.admin-head h1 { font-size: 28px; }
+.admin-head .nav-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ====== ВКЛАДКИ ====== */
+.tabs {
+  display: flex; gap: 8px; margin-bottom: 24px;
+  flex-wrap: wrap; border-bottom: 2px solid var(--border);
+  padding-bottom: 4px;
+}
+.tab {
+  padding: 12px 20px; border-radius: 10px 10px 0 0;
+  font-weight: 700; font-size: 15px; color: var(--text-muted);
+  background: transparent; border: none; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  transition: color .15s, background .15s;
+  position: relative;
+}
+.tab:hover { color: var(--text); background: var(--bg-soft); }
+.tab.active {
+  color: var(--text); background: var(--bg-card);
+  box-shadow: 0 -2px 0 var(--yellow) inset;
+}
+.tab.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -6px;
+  height: 4px; background: var(--yellow); border-radius: 2px;
+}
+.tab .count {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 12px; font-weight: 800;
+  background: var(--bg-soft); color: var(--text-muted);
+}
+.tab.active .count { background: var(--yellow); color: #111827; }
+.tab.new .count { background: #fef3c7; color: #92400e; }
+.tab.progress .count { background: #dbeafe; color: #1e40af; }
+.tab.done-tab .count { background: #d1fae5; color: #065f46; }
+
+/* ====== СТАТИСТИКА ====== */
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin-bottom: 28px;
+}
+.stat {
+  background: var(--bg-card); padding: 18px; border-radius: 12px;
+  text-align: center; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border); transition: transform .15s;
+}
+.stat:hover { transform: translateY(-2px); }
+.stat .num { font-size: 30px; font-weight: 800; }
+.stat .label {
+  color: var(--text-muted); font-size: 13px; margin-top: 4px;
+  font-weight: 600;
+}
+.stat.new .num { color: #f59e0b; }
+.stat.progress .num { color: #3b82f6; }
+.stat.done .num { color: #10b981; }
+
+/* ====== КАРТОЧКА ЗАЯВКИ ====== */
+.item {
+  background: var(--bg-card); border-radius: 14px; padding: 22px;
+  margin-bottom: 16px; display: flex; gap: 20px;
+  box-shadow: var(--shadow-md); border: 1px solid var(--border);
+  border-left: 5px solid #f59e0b;
+  transition: box-shadow .2s;
+}
+.item:hover { box-shadow: var(--shadow-lg); }
+.item.in-progress { border-left-color: #3b82f6; }
+.item.done { border-left-color: #10b981; opacity: .8; }
+
+.item .thumb {
+  width: 150px; height: 150px; object-fit: cover;
+  border-radius: 10px; flex-shrink: 0; cursor: zoom-in;
+  transition: transform .2s, box-shadow .2s;
+}
+.item .thumb:hover { transform: scale(1.04); box-shadow: var(--shadow-md); }
+.item .thumb-wrapper {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4px; width: 150px; flex-shrink: 0;
+}
+.item .thumb-wrapper .mini {
+  width: 100%; height: 73px; object-fit: cover;
+  border-radius: 6px; cursor: zoom-in;
+  transition: transform .2s;
+}
+.item .thumb-wrapper .mini:hover { transform: scale(1.05); }
+
+.item-body { flex: 1; min-width: 0; }
+.item-head {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 12px; flex-wrap: wrap;
+}
+.badge {
+  display: inline-block; padding: 4px 12px; border-radius: 6px;
+  font-size: 12px; font-weight: 700;
+  background: #fef3c7; color: #92400e;
+}
+.badge.in-progress { background: #dbeafe; color: #1e40af; }
+.badge.done { background: #d1fae5; color: #065f46; }
+.badge.review { background: #ddd6fe; color: #5b21b6; margin-left: 6px; }
+
+.item h3 { margin: 8px 0 6px; font-size: 18px; color: var(--text); }
+.item .row { color: var(--text); font-size: 15px; margin: 4px 0; }
+.item .row b { color: var(--text-muted); }
+.item .meta { color: var(--text-muted); font-size: 13px; margin-top: 10px; }
+
+.actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.actions button, .actions a {
+  padding: 9px 14px; border-radius: 8px; border: none;
+  cursor: pointer; font-weight: 600; font-size: 14px;
+  display: inline-flex; align-items: center; gap: 4px;
+  text-decoration: none; transition: transform .1s, filter .15s;
+}
+.actions button:hover, .actions a:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-chat { background: #3b82f6; color: #fff; }
+.btn-call { background: var(--yellow); color: #111827; }
+.btn-review { background: #8b5cf6; color: #fff; }
+.btn-start { background: #3b82f6; color: #fff; }
+.btn-done { background: #10b981; color: #fff; }
+.btn-back { background: #6b7280; color: #fff; }
+.btn-del { background: #ef4444; color: #fff; }
+.empty {
+  text-align: center; color: var(--text-muted);
+  padding: 60px 20px; font-size: 17px;
+  background: var(--bg-card); border-radius: 14px;
+  border: 1px dashed var(--border);
+}
+.empty .icon { font-size: 50px; margin-bottom: 14px; opacity: .6; }
+
+/* ====== ЛАЙТБОКС ====== */
+.lightbox {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.92); z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 40px; cursor: zoom-out; backdrop-filter: blur(6px);
+}
+.lightbox.active { display: flex; }
+.lightbox img, .lightbox video {
+  max-width: 100%; max-height: 100%; border-radius: 10px;
+  animation: zoom .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes zoom {
+  from { transform: scale(.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.lightbox .close {
+  position: absolute; top: 20px; right: 30px;
+  color: #fff; font-size: 36px; cursor: pointer;
+  line-height: 1; opacity: .7;
+}
+.lightbox .close:hover { opacity: 1; transform: rotate(90deg); }
+
+@media (max-width: 700px) {
+  .item { flex-direction: column; }
+  .thumb-wrapper { width: 100%; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .tabs { overflow-x: auto; }
+  .tab { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="admin">
+  <div class="admin-head">
+    <h1>📋 Заявки</h1>
+    <div class="nav-buttons">
+      <a href="/admin/reviews" class="btn btn-outline" style="padding:10px 20px">
+        ⭐ Отзывы
+      </a>
+      <a href="/logout" class="btn btn-outline" style="padding:10px 20px">Выйти</a>
+    </div>
+  </div>
+
+  <!-- ====== ВКЛАДКИ ====== -->
+  <div class="tabs">
+    <a href="/admin?tab=active" class="tab active">
+      ⚙️ Действующие
+      <span class="count">{{ stats.new + stats.in_progress }}</span>
+    </a>
+    <a href="/admin?tab=new" class="tab new">
+      🆕 Новые
+      <span class="count">{{ stats.new }}</span>
+    </a>
+    <a href="/admin?tab=in_progress" class="tab progress">
+      🔧 В работе
+      <span class="count">{{ stats.in_progress }}</span>
+    </a>
+    <a href="/admin?tab=done" class="tab done-tab">
+      ✅ Выполненные
+      <span class="count">{{ stats.done }}</span>
+    </a>
+    <a href="/admin?tab=all" class="tab">
+      📁 Все
+      <span class="count">{{ stats.total }}</span>
+    </a>
+  </div>
+
+  <!-- ====== СТАТИСТИКА ====== -->
+  <div class="stats">
+    <div class="stat">
+      <div class="num">{{ stats.total }}</div>
+      <div class="label">Всего заявок</div>
+    </div>
+    <div class="stat new">
+      <div class="num">{{ stats.new }}</div>
+      <div class="label">Новых</div>
+    </div>
+    <div class="stat progress">
+      <div class="num">{{ stats.in_progress }}</div>
+      <div class="label">В работе</div>
+    </div>
+    <div class="stat done">
+      <div class="num">{{ stats.done }}</div>
+      <div class="label">Выполнено</div>
+    </div>
+  </div>
+
+  <!-- ====== СПИСОК ЗАЯВОК ====== -->
+  {% for r in items %}
+  <div class="item
+    {%- if r.status == 'in_progress' %} in-progress
+    {%- elif r.status == 'done' %} done{% endif %}">
+
+    {% set req_atts = r.attachments|selectattr('message_id', 'none')|list %}
+    {% if req_atts %}
+      {% if req_atts|length == 1 %}
+        {% set a = req_atts[0] %}
+        {% if a.kind == 'image' %}
+          <img class="thumb" src="/uploads/{{ a.filename }}"
+               onclick="openLightbox('/uploads/{{ a.filename }}', 'image')" alt="">
+        {% else %}
+          <div class="thumb" style="position:relative"
+               onclick="openLightbox('/uploads/{{ a.filename }}', 'video')">
+            <video src="/uploads/{{ a.filename }}" muted style="width:100%;height:100%;object-fit:cover"></video>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-size:28px">▶</div>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="thumb-wrapper">
+          {% for a in req_atts[:4] %}
+            {% if a.kind == 'image' %}
+              <img class="mini" src="/uploads/{{ a.filename }}"
+                   onclick="openLightbox('/uploads/{{ a.filename }}', 'image')" alt="">
+            {% else %}
+              <div class="mini" style="position:relative"
+                   onclick="openLightbox('/uploads/{{ a.filename }}', 'video')">
+                <video src="/uploads/{{ a.filename }}" muted style="width:100%;height:100%;object-fit:cover"></video>
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);color:#fff;font-size:18px">▶</div>
+              </div>
+            {% endif %}
+          {% endfor %}
+          {% if req_atts|length > 4 %}
+            <div style="grid-column:1/-1;text-align:center;font-size:12px;color:var(--text-muted)">
+              +{{ req_atts|length - 4 }} ещё
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <div class="item-body">
+      <div class="item-head">
+        <div>
+          {% if r.status == 'new' %}
+            <span class="badge">🆕 НОВАЯ</span>
+          {% elif r.status == 'in_progress' %}
+            <span class="badge in-progress">🔧 В РАБОТЕ</span>
+          {% else %}
+            <span class="badge done">✅ ВЫПОЛНЕНО</span>
+          {% endif %}
+          {% if r.review %}
+            <span class="badge review">⭐ ОТЗЫВ</span>
+          {% endif %}
+          <h3>{{ r.name }}</h3>
+        </div>
+      </div>
+      <div class="row"><b>Телефон:</b> {{ r.phone }}</div>
+      <div class="row"><b>Техника:</b> {{ r.machine }}</div>
+      <div class="row"><b>Адрес:</b> {{ r.address }}</div>
+      <div class="row"><b>Задача:</b> {{ r.description }}</div>
+      <div class="meta">Заявка #{{ r.id }} · {{ r.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+
+      <div class="actions">
+        <a href="/admin/chat/{{ r.id }}" class="btn-chat">
+          💬 Чат {% if r.messages|length > 0 %}({{ r.messages|length }}){% endif %}
+        </a>
+        <a href="tel:{{ r.phone }}" class="btn-call">📞 Позвонить</a>
+        <button class="btn-review" type="button"
+                onclick="copyReviewLink('{{ r.token }}')">⭐ Ссылка на отзыв</button>
+
+        {% if r.status == 'new' %}
+          <form action="/admin/start/{{ r.id }}" method="post" style="display:inline">
+            <button class="btn-start" type="submit">🔧 Взять в работу</button>
+          </form>
+          <form action="/admin/done/{{ r.id }}" method="post" style="display:inline">
+            <button class="btn-done" type="submit">✅ Выполнено</button>
+          </form>
+        {% elif r.status == 'in_progress' %}
+          <form action="/admin/done/{{ r.id }}" method="post" style="display:inline">
+            <button class="btn-done" type="submit">✅ Выполнено</button>
+          </form>
+          <form action="/admin/back/{{ r.id }}" method="post" style="display:inline">
+            <button class="btn-back" type="submit">↩ В новые</button>
+          </form>
+        {% else %}
+          <form action="/admin/start/{{ r.id }}" method="post" style="display:inline">
+            <button class="btn-start" type="submit">🔧 Переоткрыть</button>
+          </form>
+        {% endif %}
+
+        <form action="/admin/delete/{{ r.id }}" method="post" style="display:inline"
+              onsubmit="return confirm('Удалить заявку #{{ r.id }}? Файлы и чат будут потеряны.')">
+          <button class="btn-del" type="submit">🗑 Удалить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="icon">🗂</div>
+    {% if tab == 'new' %}
+      Новых заявок пока нет
+    {% elif tab == 'in_progress' %}
+      Заявок в работе нет
+    {% elif tab == 'done' %}
+      Выполненных заявок пока нет
+    {% elif tab == 'all' %}
+      Заявок вообще нет
+    {% else %}
+      Активных заявок нет — все выполнены 🎉
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="close">&times;</span>
+  <div id="lightboxContent"></div>
+</div>
+
+<script>
+function openLightbox(src, kind) {
+  const lb = document.getElementById('lightbox');
+  const content = document.getElementById('lightboxContent');
+  content.innerHTML = kind === 'video'
+    ? `<video src="${src}" controls autoplay></video>`
+    : `<img src="${src}">`;
+  lb.classList.add('active');
+}
+function closeLightbox(e) {
+  if (e && e.target.id !== 'lightbox' && !e.target.classList.contains('close')) return;
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightboxContent').innerHTML = '';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox({target: {id: 'lightbox'}});
+});
+
+function copyReviewLink(token) {
+  const url = window.location.origin + '/review/' + token;
+  navigator.clipboard.writeText(url).then(() => {
+    alert('Ссылка на отзыв скопирована:\\n' + url + '\\n\\nОтправьте её клиенту после выполнения работ.');
+  });
+}
+</script>
+{% endblock %}

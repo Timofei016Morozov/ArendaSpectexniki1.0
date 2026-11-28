@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Отзывы — админка{% endblock %}
+
+{% block extra_css %}
+.reviews { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+.reviews-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px; gap: 12px; flex-wrap: wrap;
+}
+.reviews-head h1 { font-size: 28px; }
+
+.review-item {
+  background: var(--bg-card); padding: 22px; border-radius: 14px;
+  margin-bottom: 14px; border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex; gap: 16px;
+}
+.review-item.hidden { opacity: .5; }
+.review-body { flex: 1; }
+.review-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.review-head h3 { font-size: 17px; margin: 0; }
+.review-rating { color: var(--yellow); font-size: 20px; letter-spacing: 2px; }
+.review-text { color: var(--text); font-size: 15px; margin: 10px 0; line-height: 1.5; }
+.review-meta { color: var(--text-muted); font-size: 12px; }
+.review-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.review-actions button {
+  padding: 6px 12px; border-radius: 6px; border: none;
+  font-weight: 600; font-size: 13px; cursor: pointer;
+  transition: filter .15s;
+}
+.review-actions button:hover { filter: brightness(1.1); }
+.btn-hide { background: #f59e0b; color: #fff; }
+.btn-show { background: #10b981; color: #fff; }
+.btn-del { background: #ef4444; color: #fff; }
+.empty { text-align: center; padding: 50px; color: var(--text-muted); font-size: 16px; }
+{% endblock %}
+
+{% block content %}
+<div class="reviews">
+  <div class="reviews-head">
+    <h1>⭐ Отзывы клиентов</h1>
+    <a href="/admin" class="btn btn-outline" style="padding:10px 20px">← К заявкам</a>
+  </div>
+
+  {% for rv in reviews %}
+  <div class="review-item {{ '' if rv.approved else 'hidden' }}">
+    <div class="review-body">
+      <div class="review-head">
+        <div>
+          <h3>{{ rv.name }}</h3>
+          <div class="review-meta">
+            Заявка #{{ rv.request_id }} · {{ rv.created_at.strftime('%d.%m.%Y %H:%M') }}
+          </div>
+        </div>
+        <div class="review-rating">{{ '★' * rv.rating }}{{ '☆' * (5 - rv.rating) }}</div>
+      </div>
+      <div class="review-text">{{ rv.text }}</div>
+      <div class="review-actions">
+        <form action="/admin/reviews/toggle/{{ rv.id }}" method="post" style="display:inline">
+          {% if rv.approved %}
+            <button class="btn-hide" type="submit">👁 Скрыть с главной</button>
+          {% else %}
+            <button class="btn-show" type="submit">✅ Показать на главной</button>
+          {% endif %}
+        </form>
+        <form action="/admin/reviews/delete/{{ rv.id }}" method="post" style="display:inline"
+              onsubmit="return confirm('Удалить отзыв?')">
+          <button class="btn-del" type="submit">🗑 Удалить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty">Отзывов пока нет</div>
+  {% endfor %}
+</div>
+{% endblock %}

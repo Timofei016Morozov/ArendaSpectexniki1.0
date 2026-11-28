@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Заявка отправлена{% endblock %}
+
+{% block extra_css %}
+.thanks-wrap { text-align: center; padding: 60px 20px; max-width: 760px; margin: 0 auto; }
+.thanks-icon {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: #10b981; color: #fff; font-size: 50px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 26px;
+  animation: pop .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+.thanks-wrap h1 { font-size: 34px; margin-bottom: 14px; }
+.thanks-wrap > p { color: var(--text-muted); font-size: 17px; margin-bottom: 30px; }
+
+.card-block {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px; margin: 20px 0; text-align: left;
+  box-shadow: var(--shadow-md);
+}
+.card-block.accent { border-color: var(--yellow); border-width: 2px; background: rgba(251,191,36,.05); }
+.card-block h3 { margin-bottom: 10px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.card-block p { color: var(--text-muted); font-size: 14px; margin-bottom: 14px; }
+.card-block .link {
+  display: block; background: var(--bg); border: 1px solid var(--border);
+  padding: 12px 14px; border-radius: 8px;
+  font-family: monospace; font-size: 13px; color: var(--text);
+  word-break: break-all; margin-bottom: 10px;
+}
+.card-block .btn { width: 100%; }
+.card-block .btn + .btn { margin-top: 8px; }
+{% endblock %}
+
+{% block content %}
+<div class="thanks-wrap">
+  <div class="thanks-icon">✓</div>
+  <h1>Заявка принята!</h1>
+  <p>Мы свяжемся с вами в течение 15 минут.<br>
+     Если срочно — звоните: +7 (999) 000-00-00</p>
+
+  <div class="card-block accent">
+    <h3>💬 Чат по вашей заявке</h3>
+    <p>По этой ссылке можно переписываться с нами, присылать фото и видео, уточнять детали. Сохраните её — она уникальна.</p>
+    <div class="link" id="chatLink">{{ request.url.scheme }}://{{ request.url.netloc }}/chat/{{ token }}</div>
+    <button class="btn" onclick="copyLink()" id="copyBtn">📋 Скопировать ссылку на чат</button>
+    <a href="/chat/{{ token }}" class="btn btn-outline">💬 Открыть чат сейчас</a>
+  </div>
+
+  <div class="card-block">
+    <h3>⭐ Оставьте отзыв</h3>
+    <p>После выполнения работ — расскажите, как всё прошло. Это помогает нам стать лучше, а другим клиентам — выбрать нас.</p>
+    <a href="/review/{{ token }}" class="btn btn-outline">⭐ Оставить отзыв</a>
+  </div>
+
+  <a href="/" class="btn btn-outline" style="margin-top:10px">← На главную</a>
+</div>
+
+<script>
+function copyLink() {
+  const link = document.getElementById('chatLink').textContent.trim();
+  navigator.clipboard.writeText(link).then(() => {
+    const btn = document.getElementById('copyBtn');
+    const old = btn.textContent;
+    btn.textContent = '✅ Скопировано!';
+    setTimeout(() => btn.textContent = old, 2000);
+  });
+}
+</script>
+{% endblock %}

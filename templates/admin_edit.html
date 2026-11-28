@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Редактирование заявки #{{ r.id }}{% endblock %}
+
+{% block extra_css %}
+.edit-wrap { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+.edit-card {
+  background: var(--bg-card); padding: 36px;
+  border-radius: 18px; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  border-top: 5px solid var(--yellow);
+}
+.edit-card h1 { font-size: 24px; margin-bottom: 20px; }
+.edit-card label { display: block; font-weight: 600; margin: 16px 0 6px; font-size: 14px; }
+.edit-card input, .edit-card textarea {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 10px; font-size: 15px; font-family: inherit;
+}
+.edit-card input:focus, .edit-card textarea:focus {
+  outline: none; border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(251,191,36,.18);
+}
+.edit-actions { display: flex; gap: 10px; margin-top: 24px; }
+.edit-actions .btn { flex: 1; }
+{% endblock %}
+
+{% block content %}
+<div class="edit-wrap">
+  <div class="edit-card">
+    <h1>✏️ Редактирование заявки #{{ r.id }}</h1>
+
+    <form method="post" action="/admin/edit/{{ r.id }}">
+      <label>Имя клиента</label>
+      <input type="text" name="name" value="{{ r.name }}" required>
+
+      <label>Телефон</label>
+      <input type="tel" name="phone" value="{{ r.phone }}" required>
+
+      <label>Техника</label>
+      <input type="text" name="machine" value="{{ r.machine }}" required>
+
+      <label>Адрес</label>
+      <input type="text" name="address" value="{{ r.address }}" required>
+
+      <label>Описание задачи</label>
+      <textarea name="description" required>{{ r.description }}</textarea>
+
+      <div class="edit-actions">
+        <a href="/admin" class="btn btn-outline">Отмена</a>
+        <button type="submit" class="btn">💾 Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Отзыв по заявке #{{ r.id }}{% endblock %}
+
+{% block extra_css %}
+.review-wrap { max-width: 640px; margin: 40px auto; padding: 0 20px; }
+.review-card {
+  background: var(--bg-card); padding: 40px; border-radius: 18px;
+  box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+  border-top: 5px solid var(--yellow);
+}
+.review-card h1 { text-align: center; font-size: 26px; margin-bottom: 8px; }
+.review-card .sub { text-align: center; color: var(--text-muted); margin-bottom: 26px; }
+
+.stars { display: flex; justify-content: center; gap: 8px; margin: 20px 0 26px; }
+.stars input { display: none; }
+.stars label {
+  cursor: pointer; font-size: 44px; line-height: 1;
+  color: #d1d5db; transition: color .15s, transform .1s;
+  user-select: none;
+}
+.stars label:hover,
+.stars label:hover ~ label { color: var(--yellow); }
+.stars input:checked ~ label { color: #d1d5db; }
+.stars input:checked + label,
+.stars input:checked + label ~ label { color: var(--yellow); }
+.stars label:hover { transform: scale(1.15); }
+
+.saved-banner {
+  background: #d1fae5; color: #065f46;
+  padding: 16px; border-radius: 10px; margin-bottom: 24px;
+  text-align: center; font-weight: 600;
+}
+{% endblock %}
+
+{% block content %}
+<div class="review-wrap">
+  <div class="review-card">
+    <h1>⭐ Оставьте отзыв</h1>
+    <p class="sub">Заявка #{{ r.id }} · {{ r.machine }} · {{ r.address }}</p>
+
+    {% if saved %}
+    <div class="saved-banner">
+      ✅ Спасибо! Ваш отзыв сохранён и уже появился на главной странице.
+    </div>
+    {% endif %}
+
+    <form method="post" action="/review/{{ token }}">
+      <label>Ваше имя</label>
+      <input type="text" name="name" required maxlength="60"
+             value="{{ existing.name if existing else r.name }}">
+
+      <label>Оценка</label>
+      <div class="stars">
+        {% set current = existing.rating if existing else 5 %}
+        {% for i in [5,4,3,2,1] %}
+          <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}"
+                 {{ 'checked' if current == i else '' }}>
+          <label for="star{{ i }}">★</label>
+        {% endfor %}
+      </div>
+
+      <label>Что скажете о работе?</label>
+      <textarea name="text" required minlength="5"
+        placeholder="Например: приехали быстро, копали аккуратно, всё по времени. Рекомендую!">{{ existing.text if existing else '' }}</textarea>
+
+      <button type="submit" class="btn" style="width:100%;margin-top:24px;padding:15px">
+        {{ 'Обновить отзыв' if existing else 'Отправить отзыв' }}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+
+# Локальные базы данных
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+uploads/
+
+.env
+.env.*
+!.env.example
+secrets.json
+
+.idea/
+.vscode/
+*.swp
+*.swo
+
+#  ОС и логи
+.DS_Store
+Thumbs.db
+*.log

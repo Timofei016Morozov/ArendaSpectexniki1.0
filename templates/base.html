@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>{% block title %}Спецтехника{% endblock %}</title>
+  <script>
+    (function() {
+      const saved = localStorage.getItem('theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+    })();
+  </script>
+  <style>
+    :root {
+      --yellow: #fbbf24;
+      --yellow-dark: #d97706;
+
+      --bg: #f9fafb;
+      --bg-card: #ffffff;
+      --bg-soft: #f3f4f6;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --header-bg: #111827;
+      --header-text: #ffffff;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 14px rgba(0,0,0,.07);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,.1);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-soft: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --header-bg: #020617;
+      --header-text: #f1f5f9;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+      --shadow-md: 0 4px 14px rgba(0,0,0,.4);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+      transition: background .4s ease, color .4s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+
+    /* ------- HEADER ------- */
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: calc(12px + var(--safe-top)) 0 12px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-md);
+      transition: background .4s ease;
+    }
+    .container {
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 calc(20px + var(--safe-right)) 0 calc(20px + var(--safe-left));
+    }
+    .nav {
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 12px;
+      position: relative;
+    }
+    .logo {
+      font-size: 18px; font-weight: 800; letter-spacing: .3px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 10px; margin-left: -10px;
+      border-radius: 10px;
+      transition: background .2s ease;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+    .logo:active { background: rgba(251,191,36,.2); }
+    .logo span { color: var(--yellow); }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+    }
+    .nav-links a {
+      font-weight: 500; opacity: .85;
+      padding: 10px 14px; border-radius: 8px;
+      transition: opacity .15s, background .15s;
+      white-space: nowrap;
+      font-size: 15px;
+      min-height: 44px;
+      display: flex; align-items: center;
+    }
+    .nav-links a:hover, .nav-links a:active {
+      opacity: 1; color: var(--yellow);
+      background: rgba(251,191,36,.12);
+    }
+
+    /* Бургер — только на мобилке */
+    .burger {
+      display: none;
+      width: 44px; height: 44px;
+      background: transparent; border: none; cursor: pointer;
+      align-items: center; justify-content: center;
+      border-radius: 10px;
+      transition: background .2s;
+    }
+    .burger:active { background: rgba(251,191,36,.2); }
+    .burger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--header-text); border-radius: 2px;
+      position: relative;
+      transition: transform .25s, background .25s;
+    }
+    .burger span::before,
+    .burger span::after {
+      content: ''; position: absolute; left: 0;
+      width: 22px; height: 2px;
+      background: var(--header-text); border-radius: 2px;
+      transition: transform .25s, top .25s;
+    }
+    .burger span::before { top: -7px; }
+    .burger span::after { top: 7px; }
+    .burger.open span { background: transparent; }
+    .burger.open span::before { top: 0; transform: rotate(45deg); }
+    .burger.open span::after { top: 0; transform: rotate(-45deg); }
+
+    /* Мобильное меню */
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 0; right: 0;
+      background: var(--bg-card);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 8px;
+      opacity: 0; visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity .25s, transform .25s, visibility .25s;
+    }
+    .mobile-menu.open {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .mobile-menu a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-weight: 600; font-size: 15px;
+      border-radius: 10px;
+      transition: background .15s;
+      min-height: 48px;
+    }
+    .mobile-menu a:hover, .mobile-menu a:active {
+      background: var(--bg-soft);
+      color: var(--yellow-dark);
+    }
+
+    /* ------- КНОПКА ТЕМЫ ------- */
+    .theme-toggle {
+      background: transparent;
+      border: 2px solid var(--yellow);
+      border-radius: 12px;
+      padding: 4px 6px;
+      cursor: pointer;
+      display: flex; align-items: center;
+      transition: background .2s ease;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+    .theme-toggle:active { background: rgba(251,191,36,.2); }
+    .theme-toggle svg { display: block; width: 48px; height: 30px; }
+
+    .excavator-boom {
+      transition: transform .5s cubic-bezier(.34, 1.56, .64, 1);
+      transform-origin: 18px 30px;
+    }
+    [data-theme="light"] .excavator-boom { transform: rotate(-35deg); }
+    [data-theme="dark"] .excavator-boom { transform: rotate(0deg); }
+
+    .sun {
+      transition: opacity .4s ease, transform .4s ease;
+      transform-origin: 26px 12px;
+    }
+    [data-theme="dark"] .sun { opacity: .25; transform: scale(.8); }
+
+    /* ------- BUTTONS ------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 14px 24px;
+      background: var(--yellow); color: #111827;
+      border: none; border-radius: 12px;
+      font-weight: 700; font-size: 16px;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      text-align: center;
+      min-height: 48px;
+      line-height: 1.2;
+    }
+    .btn:active { transform: scale(.97); background: var(--yellow-dark); color: #fff; }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+    }
+
+    /* ------- FOOTER ------- */
+    footer {
+      background: var(--header-bg); color: #9ca3af;
+      padding: 24px 0 calc(24px + var(--safe-bottom));
+      text-align: center;
+      margin-top: 40px; font-size: 14px;
+    }
+
+    /* ============ ПЛАВАЮЩАЯ КНОПКА ЧАТА ============ */
+    .chat-fab {
+      position: fixed;
+      right: calc(20px + var(--safe-right));
+      bottom: calc(20px + var(--safe-bottom));
+      width: 60px; height: 60px; border-radius: 50%;
+      background: var(--yellow); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(251,191,36,.5);
+      z-index: 200; font-size: 26px;
+      transition: transform .2s, background .2s;
+      color: #111827;
+    }
+    .chat-fab:active { transform: scale(.92); background: var(--yellow-dark); color: #fff; }
+
+    /* ============ ВСПЛЫВАЮЩЕЕ ОКНО ЧАТА ============ */
+    .chat-popup {
+      position: fixed;
+      right: calc(20px + var(--safe-right));
+      bottom: calc(90px + var(--safe-bottom));
+      width: 380px; max-width: calc(100vw - 32px);
+      background: var(--bg-card); border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      border: 1px solid var(--border);
+      z-index: 201;
+      overflow: hidden;
+      opacity: 0; visibility: hidden;
+      transform: translateY(20px) scale(.96);
+      transition: opacity .25s ease, transform .25s cubic-bezier(.34, 1.4, .64, 1), visibility .25s;
+    }
+    .chat-popup.open {
+      opacity: 1; visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+    .chat-popup-head {
+      background: var(--header-bg); color: var(--header-text);
+      padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-popup-head h3 { font-size: 16px; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .chat-popup-head .close-btn {
+      background: transparent; border: none; color: var(--header-text);
+      font-size: 26px; line-height: 1; cursor: pointer;
+      opacity: .7; padding: 0; width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-popup-head .close-btn:active { opacity: 1; }
+
+    .chat-popup-body { padding: 18px; }
+    .chat-popup-body p {
+      color: var(--text-muted); font-size: 14px;
+      margin-bottom: 14px; line-height: 1.5;
+    }
+    .chat-popup-body label {
+      display: block; font-weight: 600; font-size: 13px;
+      margin: 12px 0 6px; color: var(--text);
+    }
+    .chat-popup-body input {
+      width: 100%; padding: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text);
+      border-radius: 12px; font-size: 16px;
+      font-family: inherit;
+      transition: border .15s;
+      min-height: 48px;
+    }
+    .chat-popup-body input:focus {
+      outline: none; border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(251,191,36,.18);
+    }
+    .chat-popup-body button[type=submit] {
+      width: 100%; margin-top: 12px; padding: 14px;
+      background: var(--yellow); color: #111827;
+      border: none; border-radius: 12px;
+      font-weight: 700; font-size: 16px; cursor: pointer;
+      min-height: 48px;
+    }
+    .chat-popup-body button[type=submit]:active {
+      background: var(--yellow-dark); color: #fff;
+    }
+
+    .chat-popup-results { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-popup-results .result-item {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+      display: block; color: var(--text);
+      transition: transform .15s, border-color .15s;
+      min-height: 60px;
+    }
+    .chat-popup-results .result-item:active {
+      transform: scale(.98); border-color: var(--yellow);
+    }
+    .chat-popup-results .result-item h4 {
+      font-size: 14px; margin: 0 0 4px;
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .chat-popup-results .result-item .st {
+      font-size: 10px; padding: 2px 6px; border-radius: 4px;
+      font-weight: 700; background: var(--yellow); color: #111827;
+      white-space: nowrap;
+    }
+    .chat-popup-results .result-item .st.in_progress { background: #3b82f6; color: #fff; }
+    .chat-popup-results .result-item .st.done { background: #10b981; color: #fff; }
+    .chat-popup-results .result-item .meta {
+      font-size: 12px; color: var(--text-muted);
+    }
+
+    .chat-popup-links {
+      display: flex; gap: 8px; margin-top: 14px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .chat-popup-links a {
+      flex: 1; text-align: center; padding: 12px 8px;
+      background: var(--bg-soft); color: var(--text);
+      border-radius: 10px; font-size: 13px; font-weight: 600;
+      min-height: 44px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-popup-links a:active { background: var(--yellow); color: #111827; }
+
+    /* ============ АДАПТИВ ============ */
+    @media (max-width: 640px) {
+      .logo { font-size: 16px; }
+      .logo span { display: inline; }
+
+      .nav-links { display: none; }
+      .burger { display: flex; }
+      .mobile-menu { display: block; }
+
+      /* Попап — снизу на весь экран */
+      .chat-popup {
+        right: 0; left: 0;
+        bottom: 0; top: auto;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 20px 20px 0 0;
+        max-height: 90vh;
+        display: flex; flex-direction: column;
+        padding-bottom: var(--safe-bottom);
+      }
+      .chat-popup-body { overflow-y: auto; }
+
+      .chat-fab {
+        right: calc(16px + var(--safe-right));
+        bottom: calc(16px + var(--safe-bottom));
+        width: 56px; height: 56px;
+        font-size: 24px;
+      }
+
+      .container {
+        padding: 0 calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+      }
+    }
+
+    @media (max-width: 360px) {
+      .logo { font-size: 15px; gap: 4px; }
+    }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="logo">
+        🚜 <span>СпецТех</span>Аренда
+      </a>
+
+      <!-- Десктоп: ссылки -->
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="/price">Прайс</a>
+          <a href="/my">Мои заявки</a>
+          <a href="/#order">Заявка</a>
+        </nav>
+
+        <!-- Мобилка: бургер -->
+        <button class="burger" onclick="toggleMenu(event)" aria-label="Меню" id="burgerBtn">
+          <span></span>
+        </button>
+
+        <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему" aria-label="Переключить тему">
+          <svg viewBox="0 0 56 34" xmlns="http://www.w3.org/2000/svg">
+            <circle class="sun" cx="26" cy="12" r="6" fill="#fbbf24"/>
+            <g class="sun" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round">
+              <line x1="26" y1="1" x2="26" y2="3.5"/>
+              <line x1="26" y1="20.5" x2="26" y2="23"/>
+              <line x1="15" y1="12" x2="17.5" y2="12"/>
+              <line x1="34.5" y1="12" x2="37" y2="12"/>
+              <line x1="18.2" y1="4.2" x2="20" y2="6"/>
+              <line x1="32" y1="18" x2="33.8" y2="19.8"/>
+              <line x1="33.8" y1="4.2" x2="32" y2="6"/>
+              <line x1="20" y1="18" x2="18.2" y2="19.8"/>
+            </g>
+            <rect x="6" y="26" width="18" height="4" rx="1" fill="#9ca3af"/>
+            <circle cx="9" cy="30" r="1.3" fill="#6b7280"/>
+            <circle cx="13" cy="30" r="1.3" fill="#6b7280"/>
+            <circle cx="17" cy="30" r="1.3" fill="#6b7280"/>
+            <circle cx="21" cy="30" r="1.3" fill="#6b7280"/>
+            <rect x="8" y="20" width="10" height="7" rx="1" fill="#eab308"/>
+            <rect x="10" y="21.5" width="5" height="3.5" rx="0.5" fill="#1f2937"/>
+            <g class="excavator-boom">
+              <line x1="18" y1="22" x2="32" y2="8" stroke="#eab308" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M 30 7 L 36 6 L 37 11 L 32 12 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Мобильное меню -->
+      <div class="mobile-menu" id="mobileMenu">
+        <a href="/price">💰 Прайс-лист</a>
+        <a href="/my">🔍 Мои заявки</a>
+        <a href="/#order">📋 Оставить заявку</a>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer>
+    <div class="container">
+      © 2025 СпецТех · +7 (999) 000-00-00
+    </div>
+  </footer>
+
+  <!-- ПЛАВАЮЩАЯ КНОПКА -->
+  <button class="chat-fab" onclick="toggleChatPopup()" title="Написать нам" id="chatFab">
+    💬
+  </button>
+
+  <!-- ПОПАП -->
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-popup-head">
+      <h3>💬 Найти мои заявки</h3>
+      <button class="close-btn" onclick="toggleChatPopup()" aria-label="Закрыть">×</button>
+    </div>
+    <div class="chat-popup-body">
+      <p>Введите номер телефона, который указывали при оформлении заявки.</p>
+
+      <label>Ваш телефон</label>
+      <input type="tel" id="popupPhone" placeholder="+7 999 123-45-67" inputmode="tel">
+      <button type="submit" onclick="findMyChats()">Найти мои заявки</button>
+
+      <div class="chat-popup-results" id="popupResults"></div>
+
+      <div class="chat-popup-links">
+        <a href="/#order">🚜 Новая заявка</a>
+        <a href="tel:+79990000000">📞 Позвонить</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======= ТЕМА =======
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    // ======= БУРГЕР =======
+    function toggleMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('mobileMenu');
+      const burger = document.getElementById('burgerBtn');
+      menu.classList.toggle('open');
+      burger.classList.toggle('open');
+    }
+
+    // Закрыть меню при клике вне
+    document.addEventListener('click', e => {
+      const menu = document.getElementById('mobileMenu');
+      const burger = document.getElementById('burgerBtn');
+      if (!menu || !burger) return;
+      if (!menu.classList.contains('open')) return;
+      if (menu.contains(e.target) || burger.contains(e.target)) return;
+      menu.classList.remove('open');
+      burger.classList.remove('open');
+    });
+
+    // ======= ПОПАП =======
+    function toggleChatPopup() {
+      const popup = document.getElementById('chatPopup');
+      popup.classList.toggle('open');
+      // Блокируем скролл фона на мобилке
+      if (popup.classList.contains('open')) {
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => document.getElementById('popupPhone').focus(), 300);
+      } else {
+        document.body.style.overflow = '';
+      }
+    }
+
+    async function findMyChats() {
+      const query = document.getElementById('popupPhone').value.trim();
+      const results = document.getElementById('popupResults');
+
+      const digits = query.replace(/\D/g, '');
+      if (digits.length < 5) {
+        results.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:10px">⚠ Введите минимум 5 цифр номера</div>';
+        return;
+      }
+
+      results.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:10px">⏳ Ищем…</div>';
+
+      try {
+        const res = await fetch('/api/find-by-phone', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({phone: query})
+        });
+        const data = await res.json();
+
+        if (!data.items || !data.items.length) {
+          results.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:10px">😕 Заявок по этому номеру не найдено</div>';
+          return;
+        }
+
+        results.innerHTML = data.items.map(r => `
+          <a href="/chat/${r.token}" class="result-item">
+            <h4>
+              <span>#${r.id} · ${escapeHtml(r.machine)}</span>
+              <span class="st ${r.status}">${statusLabel(r.status)}</span>
+            </h4>
+            <div class="meta">📍 ${escapeHtml(r.address)}</div>
+          </a>
+        `).join('');
+      } catch (e) {
+        results.innerHTML = '<div style="text-align:center;color:#ef4444;font-size:13px;padding:10px">⚠ Ошибка</div>';
+      }
+    }
+
+    function statusLabel(s) {
+      return s === 'new' ? 'НОВАЯ' :
+             s === 'in_progress' ? 'В РАБОТЕ' : 'ВЫПОЛНЕНА';
+    }
+
+    function escapeHtml(s) {
+      return (s || '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    // Enter в поле — поиск
+    const popupPhoneEl = document.getElementById('popupPhone');
+    if (popupPhoneEl) {
+      popupPhoneEl.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); findMyChats(); }
+      });
+    }
+
+    // Escape закрывает попап и меню
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const popup = document.getElementById('chatPopup');
+        const menu = document.getElementById('mobileMenu');
+        const burger = document.getElementById('burgerBtn');
+        if (popup && popup.classList.contains('open')) {
+          toggleChatPopup();
+        }
+        if (menu && menu.classList.contains('open')) {
+          menu.classList.remove('open');
+          burger.classList.remove('open');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

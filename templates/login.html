@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Вход в админку{% endblock %}
+
+{% block extra_css %}
+.login-wrap { max-width: 420px; margin: 90px auto; padding: 0 20px; }
+.login-card {
+  background: var(--bg-card); padding: 40px; border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+.login-card h1 {
+  text-align: center; margin-bottom: 26px; font-size: 24px;
+  color: var(--text);
+}
+.login-card .field {
+  display: flex; flex-direction: column; margin-bottom: 18px;
+}
+.login-card label {
+  display: block; margin-bottom: 6px; font-size: 14px;
+  font-weight: 600; color: var(--text);
+}
+.login-card input {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  color: var(--text); border-radius: 10px; font-size: 15px;
+  font-family: inherit; transition: border .15s;
+}
+.login-card input:focus {
+  outline: none; border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(251,191,36,.18);
+}
+.login-card button {
+  width: 100%; margin-top: 8px; padding: 14px;
+  background: var(--yellow); color: #111827;
+  border: none; border-radius: 10px; font-weight: 700;
+  font-size: 15px; cursor: pointer;
+  transition: background .15s;
+}
+.login-card button:hover { background: var(--yellow-dark); color: #fff; }
+.error-msg {
+  background: #fee2e2; color: #991b1b;
+  padding: 12px; border-radius: 10px; margin-bottom: 16px;
+  font-size: 14px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="login-wrap">
+  <div class="login-card">
+    <h1>🔐 Вход для администратора</h1>
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="/login">
+      <div class="field">
+        <label>Логин</label>
+        <input type="text" name="username" required autofocus>
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" name="password" required>
+      </div>
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

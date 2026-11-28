@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Мои заявки — СпецТех{% endblock %}
+
+{% block extra_css %}
+.my-wrap { max-width: 640px; margin: 50px auto; padding: 0 20px; }
+.my-card {
+  background: var(--bg-card); border-radius: 18px; padding: 40px;
+  box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+  border-top: 5px solid var(--yellow);
+}
+.my-card h1 { text-align: center; font-size: 26px; margin-bottom: 8px; }
+.my-card .sub { text-align: center; color: var(--text-muted); margin-bottom: 28px; }
+
+.hint {
+  background: var(--bg-soft); border-radius: 10px; padding: 12px 14px;
+  font-size: 13px; color: var(--text-muted); margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.results { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+.result-item {
+  background: var(--bg-soft); border-radius: 12px; padding: 18px;
+  border: 1px solid var(--border); transition: transform .15s, box-shadow .15s;
+  display: block; color: var(--text);
+}
+.result-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--yellow);
+}
+.result-item .top {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 8px; gap: 10px;
+}
+.result-item h3 { font-size: 16px; margin: 0; }
+.result-item .badge {
+  padding: 3px 10px; border-radius: 6px; font-size: 11px;
+  font-weight: 700; white-space: nowrap;
+}
+.badge.new { background: #fef3c7; color: #92400e; }
+.badge.in_progress { background: #dbeafe; color: #1e40af; }
+.badge.done { background: #d1fae5; color: #065f46; }
+.result-item .meta { color: var(--text-muted); font-size: 13px; margin: 4px 0; }
+
+.no-results {
+  text-align: center; padding: 40px 20px;
+  color: var(--text-muted); font-size: 15px;
+}
+{% endblock %}
+
+{% block content %}
+<div class="my-wrap">
+  <div class="my-card">
+    <h1>🔍 Найти свои заявки</h1>
+    <p class="sub">Введите телефон, который указывали при оформлении</p>
+
+    <div class="hint">
+      <b>Как искать:</b><br>
+      • Полный номер: <code>+7 999 123-45-67</code><br>
+      • Только цифры: <code>9991234567</code><br>
+      • Последние 5–10 цифр: <code>1234567</code>
+    </div>
+
+    <label>Номер телефона</label>
+    <input type="tel" id="phoneInput" placeholder="+7 999 123-45-67" autofocus>
+
+    <button class="btn" style="width:100%;margin-top:20px;padding:15px"
+            onclick="findRequests()">Найти заявки</button>
+
+    <div class="results" id="results"></div>
+  </div>
+</div>
+
+<script>
+async function findRequests() {
+  const phone = document.getElementById('phoneInput').value.trim();
+  const results = document.getElementById('results');
+
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 5) {
+    results.innerHTML = '<div class="no-results">⚠ Введите минимум 5 цифр номера</div>';
+    return;
+  }
+
+  results.innerHTML = '<div class="no-results">⏳ Ищем…</div>';
+
+  try {
+    const res = await fetch('/api/find-by-phone', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({phone})
+    });
+    const data = await res.json();
+
+    if (!data.items || !data.items.length) {
+      results.innerHTML = '<div class="no-results">😕 Заявок по этому номеру не найдено.<br><small>Проверьте номер или оставьте новую заявку.</small></div>';
+      return;
+    }
+
+    results.innerHTML = data.items.map(r => `
+      <a href="/chat/${r.token}" class="result-item">
+        <div class="top">
+          <h3>Заявка #${r.id} · ${escapeHtml(r.machine)}</h3>
+          <span class="badge ${r.status}">${statusLabel(r.status)}</span>
+        </div>
+        <div class="meta">📍 ${escapeHtml(r.address)}</div>
+        <div class="meta">🕐 ${r.created_at}</div>
+      </a>
+    `).join('');
+  } catch (e) {
+    results.innerHTML = '<div class="no-results">⚠ Ошибка. Попробуйте ещё раз.</div>';
+  }
+}
+
+function statusLabel(s) {
+  return s === 'new' ? 'НОВАЯ' :
+         s === 'in_progress' ? 'В РАБОТЕ' : 'ВЫПОЛНЕНА';
+}
+
+function escapeHtml(s) {
+  return (s || '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+document.getElementById('phoneInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') findRequests();
+});
+</script>
+{% endblock %}
